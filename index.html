@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Prayer Times</title>
+
+  <meta name="theme-color" content="#111111">
+
+  <meta http-equiv="Content-Security-Policy"
+  content="default-src 'self' https: data: 'unsafe-inline' 'unsafe-eval';">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+
+  <style>
+
+    *,*::before,*::after{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+    }
+
+    :root{
+      --bg:#ffffff;
+      --bg2:#f5f5f3;
+      --bg3:#ecebe8;
+
+      --text:#171717;
+      --text2:#6c6c6c;
+
+      --border:rgba(0,0,0,0.08);
+      --border2:rgba(0,0,0,0.16);
+
+      --card-bg:#171717;
+      --card-text:#ffffff;
+
+      --radius-md:12px;
+      --radius-lg:18px;
+    }
+
+    @media(prefers-color-scheme:dark){
+
+      :root{
+        --bg:#101010;
+        --bg2:#1a1a1a;
+        --bg3:#242424;
+
+        --text:#f2f2f2;
+        --text2:#8f8f8f;
+
+        --border:rgba(255,255,255,0.08);
+        --border2:rgba(255,255,255,0.16);
+
+        --card-bg:#f3f3f3;
+        --card-text:#111111;
+      }
+
+    }
+
+    body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:'DM Sans',sans-serif;
+      min-height:100vh;
+    }
+
+    .app{
+      max-width:430px;
+      margin:0 auto;
+      padding:2rem 1.25rem 4rem;
+    }
+
+    .header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:1rem;
+      margin-bottom:2rem;
+    }
+
+    h1{
+      font-family:'DM Serif Display',serif;
+      font-size:30px;
+      font-weight:400;
+      line-height:1.1;
+    }
+
+    .date-line{
+      margin-top:5px;
+      font-size:13px;
+      color:var(--text2);
+    }
+
+    .location-pill{
+      display:flex;
+      align-items:center;
+      gap:6px;
+
+      background:var(--bg2);
+
+      border:0.5px solid var(--border);
+
+      color:var(--text2);
+
+      border-radius:999px;
+
+      padding:0.6rem 0.9rem;
+
+      font-size:12px;
+
+      cursor:pointer;
+
+      white-space:nowrap;
+    }
+
+    .location-pill:hover{
+      background:var(--bg3);
+    }
+
+    #status-msg{
+      text-align:center;
+      color:var(--text2);
+      font-size:13px;
+      margin-bottom:1.5rem;
+      min-height:20px;
+    }
+
+    .detect-btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+
+      background:var(--bg2);
+
+      border:0.5px solid var(--border2);
+
+      padding:0.9rem 1.25rem;
+
+      border-radius:14px;
+
+      cursor:pointer;
+
+      color:var(--text);
+
+      font-size:14px;
+    }
+
+    .detect-btn:hover{
+      background:var(--bg3);
+    }
+
+    .selector-wrap{
+      display:flex;
+      justify-content:flex-end;
+      margin-bottom:1rem;
+    }
+
+    .madhab-selector{
+      display:flex;
+      background:var(--bg2);
+      border:0.5px solid var(--border);
+      border-radius:12px;
+      overflow:hidden;
+    }
+
+    .madhab-btn{
+      border:none;
+      background:transparent;
+      color:var(--text2);
+      padding:0.6rem 0.9rem;
+      font-size:12px;
+      cursor:pointer;
+      transition:0.15s ease;
+    }
+
+    .madhab-btn.active{
+      background:var(--text);
+      color:var(--bg);
+    }
+
+    .next-card{
+      background:var(--card-bg);
+      color:var(--card-text);
+
+      border-radius:24px;
+
+      padding:1.5rem;
+
+      margin-bottom:1.75rem;
+
+      overflow:hidden;
+
+      position:relative;
+    }
+
+    .next-card::before{
+      content:'';
+
+      position:absolute;
+
+      width:140px;
+      height:140px;
+
+      border-radius:50%;
+
+      top:-50px;
+      right:-50px;
+
+      border:1px solid rgba(255,255,255,0.08);
+    }
+
+    .next-label{
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:0.12em;
+      opacity:0.45;
+      margin-bottom:7px;
+    }
+
+    .next-name{
+      font-family:'DM Serif Display',serif;
+      font-size:34px;
+      line-height:1;
+    }
+
+    .next-arabic{
+      margin-top:4px;
+      font-size:18px;
+      opacity:0.38;
+    }
+
+    .next-time-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      margin-top:1.3rem;
+    }
+
+    .next-time{
+      font-size:42px;
+      line-height:1;
+      letter-spacing:-2px;
+      font-weight:300;
+    }
+
+    .countdown-box{
+      text-align:right;
+    }
+
+    .countdown-label{
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:0.12em;
+      opacity:0.45;
+      margin-bottom:4px;
+    }
+
+    .countdown-value{
+      font-size:20px;
+      opacity:0.92;
+    }
+
+    .range-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+
+      margin-top:1rem;
+
+      font-size:10px;
+      opacity:0.5;
+    }
+
+    .range-bar{
+      flex:1;
+      height:2px;
+      background:rgba(128,128,128,0.3);
+      border-radius:2px;
+      overflow:hidden;
+    }
+
+    .range-fill{
+      height:100%;
+      width:0%;
+      background:currentColor;
+      transition:width 1s linear;
+    }
+
+    .section-label{
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:0.12em;
+      color:var(--text2);
+      margin-bottom:0.6rem;
+    }
+
+    .prayer-list{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+
+    .prayer-row{
+      display:flex;
+      align-items:center;
+
+      padding:0.95rem 0.8rem;
+
+      border-radius:18px;
+
+      transition:0.15s ease;
+    }
+
+    .prayer-row:hover{
+      background:var(--bg2);
+    }
+
+    .prayer-row.active{
+      background:var(--bg2);
+
+      border:0.5px solid var(--border2);
+
+      box-shadow:
+      0 0 0 1px var(--border2),
+      0 8px 24px rgba(0,0,0,0.04);
+    }
+
+    .prayer-row.passed{
+      opacity:0.38;
+    }
+
+    .prayer-icon{
+      width:38px;
+      height:38px;
+
+      border-radius:12px;
+
+      background:var(--bg2);
+
+      border:0.5px solid var(--border);
+
+      display:flex;
+      align-items:center;
+      justify-content:center;
+
+      margin-right:12px;
+
+      flex-shrink:0;
+
+      font-size:17px;
+
+      color:var(--text2);
+    }
+
+    .prayer-row.active .prayer-icon{
+      background:var(--text);
+      color:var(--bg);
+      border-color:var(--text);
+    }
+
+    .prayer-info{
+      flex:1;
+    }
+
+    .prayer-en{
+      font-size:14px;
+      font-weight:500;
+    }
+
+    .prayer-ar{
+      margin-top:2px;
+      font-size:12px;
+      color:var(--text2);
+    }
+
+    .prayer-times-col{
+      text-align:right;
+    }
+
+    .prayer-start{
+      font-size:14px;
+    }
+
+    .prayer-end{
+      margin-top:2px;
+      font-size:11px;
+      color:var(--text2);
+    }
+
+    .active-badge{
+      margin-left:10px;
+      font-size:9px;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      opacity:0.65;
+    }
+
+    .prayer-note{
+      margin-top:1.6rem;
+
+      padding:1rem;
+
+      border-radius:16px;
+
+      background:var(--bg2);
+
+      border:0.5px solid var(--border);
+
+      font-size:12px;
+
+      line-height:1.7;
+
+      color:var(--text2);
+    }
+
+    .footer-note{
+      margin-top:2rem;
+      text-align:center;
+      font-size:11px;
+      color:var(--text2);
+      opacity:0.5;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="header">
+
+    <div>
+      <h1>Prayer Times</h1>
+      <div class="date-line" id="date-line"></div>
+    </div>
+
+    <button class="location-pill" onclick="detectLocation()">
+      <i class="ti ti-map-pin"></i>
+      <span id="location-name">Detect location</span>
+    </button>
+
+  </div>
+
+  <p id="status-msg">Tap below to load your prayer times</p>
+
+  <div id="detect-area" style="text-align:center">
+
+    <button class="detect-btn" onclick="detectLocation()">
+      <i class="ti ti-current-location"></i>
+      Use my location
+    </button>
+
+  </div>
+
+  <div id="main-content" style="display:none">
+
+    <div class="selector-wrap">
+
+      <div class="madhab-selector">
+
+        <button class="madhab-btn active"
+        id="standard-btn"
+        onclick="setMadhab('standard')">
+          Other Madhabs
+        </button>
+
+        <button class="madhab-btn"
+        id="hanafi-btn"
+        onclick="setMadhab('hanafi')">
+          Hanafi
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="next-card">
+
+      <div class="next-label">Next Prayer</div>
+
+      <div class="next-name" id="next-name">—</div>
+
+      <div class="next-arabic" id="next-arabic">—</div>
+
+      <div class="next-time-row">
+
+        <div class="next-time" id="next-time">—</div>
+
+        <div class="countdown-box">
+          <div class="countdown-label">In</div>
+          <div class="countdown-value" id="countdown">—</div>
+        </div>
+
+      </div>
+
+      <div class="range-row">
+
+        <span id="range-start-lbl">—</span>
+
+        <div class="range-bar">
+          <div class="range-fill" id="range-fill"></div>
+        </div>
+
+        <span id="range-end-lbl">—</span>
+
+      </div>
+
+    </div>
+
+    <div class="section-label">All Prayers</div>
+
+    <div class="prayer-list" id="prayer-list"></div>
+
+    <div class="prayer-note">
+      Prayer should be offered as early as possible after its beginning time.
+      Do not intentionally delay salah close to its ending time unless necessary.
+    </div>
+
+    <div class="footer-note" id="footer-note"></div>
+
+  </div>
+
+</div>
+
+<script>
+
+const PRAYERS = [
+  {
+    key:'Fajr',
+    en:'Fajr',
+    ar:'الفجر',
+    icon:'ti-moon-stars'
+  },
+  {
+    key:'Dhuhr',
+    en:'Dhuhr',
+    ar:'الظهر',
+    icon:'ti-sun'
+  },
+  {
+    key:'Asr',
+    en:'Asr',
+    ar:'العصر',
+    icon:'ti-sun-low'
+  },
+  {
+    key:'Maghrib',
+    en:'Maghrib',
+    ar:'المغرب',
+    icon:'ti-sunset'
+  },
+  {
+    key:'Isha',
+    en:'Isha',
+    ar:'العشاء',
+    icon:'ti-moon'
+  }
+];
+
+let timings = {};
+
+let currentMadhab = 'standard';
+
+let ticker = null;
+
+function fmt(t){
+
+  t = cleanTime(t);
+
+  const [h,m] = t.split(':').map(Number);
+
+  return `${h%12||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
+}
+
+function cleanTime(t){
+  return t.split(' ')[0];
+}
+
+function toMins(t){
+
+  t = cleanTime(t);
+
+  const [h,m] = t.split(':').map(Number);
+
+  return h*60+m;
+}
+
+function nowMins(){
+
+  const d = new Date();
+
+  return d.getHours()*60+d.getMinutes();
+}
+
+function minsToHM(m){
+
+  if(m<0) m+=1440;
+
+  const h=Math.floor(m/60);
+
+  const mm=m%60;
+
+  if(h>0) return `${h}h ${mm}m`;
+
+  return `${mm}m`;
+}
+
+function setStatus(msg){
+
+  document.getElementById('status-msg').textContent = msg;
+}
+
+function getAsrTime(){
+
+  return currentMadhab === 'hanafi'
+  ? timings.AsrHanafi
+  : timings.AsrStandard;
+}
+
+function setMadhab(type){
+
+  currentMadhab = type;
+
+  document.getElementById('standard-btn')
+  .classList.toggle('active',type==='standard');
+
+  document.getElementById('hanafi-btn')
+  .classList.toggle('active',type==='hanafi');
+
+  updateUI();
+}
+
+function detectLocation(){
+
+  setStatus('Detecting your location…');
+
+  if(!navigator.geolocation){
+
+    setStatus('Geolocation unsupported — using Dhaka.');
+
+    return loadTimes(23.8103,90.4125,'Dhaka');
+  }
+
+  navigator.geolocation.getCurrentPosition(
+
+    pos => {
+
+      reverseGeocode(
+        pos.coords.latitude,
+        pos.coords.longitude
+      );
+
+      loadTimes(
+        pos.coords.latitude,
+        pos.coords.longitude,
+        null
+      );
+    },
+
+    () => {
+
+      setStatus('Permission denied — using Dhaka.');
+
+      loadTimes(23.8103,90.4125,'Dhaka');
+    }
+
+  );
+}
+
+async function reverseGeocode(lat,lng){
+
+  try{
+
+    const d = await (
+      await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`
+      )
+    ).json();
+
+    document.getElementById('location-name').textContent =
+      d.address.city ||
+      d.address.town ||
+      d.address.village ||
+      'Your location';
+
+  }catch{}
+}
+
+async function loadTimes(lat,lng,city){
+
+  setStatus('Loading prayer times…');
+
+  try{
+
+    const today = new Date();
+
+    const base =
+    `${today.getDate()}-${today.getMonth()+1}-${today.getFullYear()}`;
+
+    const standardUrl =
+    `https://api.aladhan.com/v1/timings/${base}?latitude=${lat}&longitude=${lng}&method=1&school=0`;
+
+    const hanafiUrl =
+    `https://api.aladhan.com/v1/timings/${base}?latitude=${lat}&longitude=${lng}&method=1&school=1`;
+
+    const standardData =
+    (await (await fetch(standardUrl)).json()).data;
+
+    const hanafiData =
+    (await (await fetch(hanafiUrl)).json()).data;
+
+    timings = {
+
+      Fajr:standardData.timings.Fajr,
+
+      Sunrise:standardData.timings.Sunrise,
+
+      Dhuhr:standardData.timings.Dhuhr,
+
+      AsrStandard:standardData.timings.Asr,
+
+      AsrHanafi:hanafiData.timings.Asr,
+
+      Maghrib:standardData.timings.Maghrib,
+
+      Isha:standardData.timings.Isha
+    };
+
+    if(city){
+
+      document.getElementById('location-name').textContent = city;
+    }
+
+    render(standardData);
+
+  }catch(err){
+
+    console.error(err);
+
+    setStatus('Could not load prayer times.');
+  }
+}
+
+function render(data){
+
+  document.getElementById('date-line').textContent =
+  new Date().toLocaleDateString(
+    'en-US',
+    {
+      weekday:'long',
+      month:'long',
+      day:'numeric'
+    }
+  );
+
+  const h = data.date.hijri;
+
+  document.getElementById('footer-note').textContent =
+  `${h.day} ${h.month.en} ${h.year} AH · Karachi Method`;
+
+  setStatus('');
+
+  document.getElementById('detect-area').style.display = 'none';
+
+  document.getElementById('main-content').style.display = 'block';
+
+  renderPrayerList();
+
+  updateUI();
+
+  if(ticker) clearInterval(ticker);
+
+  ticker = setInterval(updateUI,1000);
+}
+
+function getPrayerRanges(){
+
+  const asrTime = getAsrTime();
+
+  return [
+
+    {
+      name:'Fajr',
+      start:toMins(timings.Fajr),
+      end:toMins(timings.Sunrise)
+    },
+
+    {
+      name:'Dhuhr',
+      start:toMins(timings.Dhuhr),
+      end:toMins(asrTime)
+    },
+
+    {
+      name:'Asr',
+      start:toMins(asrTime),
+      end:toMins(timings.Maghrib)
+    },
+
+    {
+      name:'Maghrib',
+      start:toMins(timings.Maghrib),
+      end:toMins(timings.Isha)
+    },
+
+    {
+      name:'Isha',
+      start:toMins(timings.Isha),
+      end:toMins(timings.Fajr)+1440
+    }
+
+  ];
+}
+
+function getCurrentPrayer(){
+
+  const now = nowMins();
+
+  const ranges = getPrayerRanges();
+
+  for(const r of ranges){
+
+    if(r.name==='Isha'){
+
+      if(now>=r.start || now<toMins(timings.Fajr)){
+
+        return r;
+      }
+
+    }else{
+
+      if(now>=r.start && now<r.end){
+
+        return r;
+      }
+    }
+  }
+
+  return null;
+}
+
+function getNextPrayer(){
+
+  const now = nowMins();
+
+  let minDiff = Infinity;
+
+  let next = null;
+
+  PRAYERS.forEach(pr=>{
+
+    let time;
+
+    if(pr.key==='Asr'){
+      time = getAsrTime();
+    }else{
+      time = timings[pr.key];
+    }
+
+    let diff = toMins(time)-now;
+
+    if(diff<0) diff+=1440;
+
+    if(diff<minDiff){
+
+      minDiff = diff;
+
+      next = {
+        ...pr,
+        time
+      };
+    }
+
+  });
+
+  return {
+    prayer:next,
+    diff:minDiff
+  };
+}
+
+function renderPrayerList(){
+
+  const list = document.getElementById('prayer-list');
+
+  list.innerHTML = '';
+
+  PRAYERS.forEach(pr=>{
+
+    const row = document.createElement('div');
+
+    row.className = 'prayer-row';
+
+    row.id = `row-${pr.key}`;
+
+    row.innerHTML = `
+
+      <div class="prayer-icon">
+        <i class="ti ${pr.icon}"></i>
+      </div>
+
+      <div class="prayer-info">
+
+        <div class="prayer-en">${pr.en}</div>
+
+        <div class="prayer-ar">${pr.ar}</div>
+
+      </div>
+
+      <div class="prayer-times-col">
+
+        <div class="prayer-start" id="start-${pr.key}"></div>
+
+        <div class="prayer-end" id="end-${pr.key}"></div>
+
+      </div>
+
+      <div class="active-badge"
+      id="badge-${pr.key}"
+      style="display:none">
+      Now Active
+      </div>
+
+    `;
+
+    list.appendChild(row);
+  });
+}
+
+function updateUI(){
+
+  const current = getCurrentPrayer();
+
+  const next = getNextPrayer();
+
+  const now = nowMins();
+
+  PRAYERS.forEach(pr=>{
+
+    const row =
+    document.getElementById(`row-${pr.key}`);
+
+    const badge =
+    document.getElementById(`badge-${pr.key}`);
+
+    let startTime;
+
+    if(pr.key==='Asr'){
+      startTime = getAsrTime();
+    }else{
+      startTime = timings[pr.key];
+    }
+
+    document.getElementById(`start-${pr.key}`)
+    .textContent = fmt(startTime);
+
+    let endLabel = '';
+
+    if(pr.key==='Fajr'){
+      endLabel = `Ends at ${fmt(timings.Sunrise)}`;
+    }
+
+    else if(pr.key==='Dhuhr'){
+      endLabel = `Ends at ${fmt(getAsrTime())}`;
+    }
+
+    else if(pr.key==='Asr'){
+      endLabel = `Ends at ${fmt(timings.Maghrib)}`;
+    }
+
+    else if(pr.key==='Maghrib'){
+      endLabel = `Ends at ${fmt(timings.Isha)}`;
+    }
+
+    else{
+      endLabel =
+      `Ends at ${fmt(timings.Fajr)} (tomorrow)`;
+    }
+
+    document.getElementById(`end-${pr.key}`)
+    .textContent = endLabel;
+
+    row.classList.remove('active');
+    row.classList.remove('passed');
+
+    badge.style.display = 'none';
+
+    if(current && current.name===pr.key){
+
+      row.classList.add('active');
+
+      badge.style.display = 'block';
+    }
+
+  });
+
+  const ranges = getPrayerRanges();
+
+  ranges.forEach(r=>{
+
+    const row =
+    document.getElementById(`row-${r.name}`);
+
+    if(!row) return;
+
+    if(r.name==='Isha') return;
+
+    if(now > r.end){
+
+      row.classList.add('passed');
+    }
+
+  });
+
+  document.getElementById('next-name')
+  .textContent = next.prayer.en;
+
+  document.getElementById('next-arabic')
+  .textContent = next.prayer.ar;
+
+  document.getElementById('next-time')
+  .textContent = fmt(next.prayer.time);
+
+  document.getElementById('countdown')
+  .textContent = minsToHM(next.diff);
+
+  if(current){
+
+    let adjustedNow = now;
+
+    if(current.name==='Isha' &&
+    now<toMins(timings.Fajr)){
+
+      adjustedNow += 1440;
+    }
+
+    const pct =
+    ((adjustedNow-current.start)/
+    (current.end-current.start))*100;
+
+    let startLabel;
+
+    if(current.name==='Asr'){
+      startLabel = getAsrTime();
+    }else{
+      startLabel = timings[current.name];
+    }
+
+    document.getElementById('range-start-lbl')
+    .textContent = fmt(startLabel);
+
+    let endLabel;
+
+    if(current.name==='Fajr'){
+      endLabel = timings.Sunrise;
+    }
+
+    else if(current.name==='Dhuhr'){
+      endLabel = getAsrTime();
+    }
+
+    else if(current.name==='Asr'){
+      endLabel = timings.Maghrib;
+    }
+
+    else if(current.name==='Maghrib'){
+      endLabel = timings.Isha;
+    }
+
+    else{
+      endLabel = timings.Fajr;
+    }
+
+    document.getElementById('range-end-lbl')
+    .textContent =
+    current.name==='Isha'
+    ? fmt(endLabel)+' ↑'
+    : fmt(endLabel);
+
+    document.getElementById('range-fill')
+    .style.width =
+    `${Math.max(0,Math.min(100,pct))}%`;
+  }
+
+}
+
+document.getElementById('date-line').textContent =
+new Date().toLocaleDateString(
+'en-US',
+{
+  weekday:'long',
+  month:'long',
+  day:'numeric'
+}
+);
+
+</script>
+
+</body>
+</html>
