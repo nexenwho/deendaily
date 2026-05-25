@@ -517,14 +517,82 @@
 
     <div class="prayer-list" id="prayer-list"></div>
 
-    <div class="prayer-note">
+<div class="prayer-note">
       Prayer should be offered as early as possible after its beginning time.
       Do not intentionally delay salah close to its ending time unless necessary.
     </div>
 
+    <div style="text-align: center; margin: 2rem 0 1.5rem; padding-top: 1.5rem; border-top: 0.5px solid var(--border);">
+      <p style="font-size: 15px; font-weight: 500; letter-spacing: 0.02em; color: var(--text);">
+        Keep me in your prayers! 🤲
+      </p>
+      <p style="font-size: 12px; color: var(--text2); margin-top: 4px; margin-bottom: 1.25rem;">
+        Your support means a lot to me.
+      </p>
+      
+      <button onclick="toggleSupportMenu()" 
+              style="display: inline-flex; align-items: center; gap: 8px; background: var(--text); color: var(--bg); padding: 0.75rem 1.5rem; border: none; border-radius: 12px; font-size: 13px; font-weight: 500; cursor: pointer; transition: opacity 0.2s ease;">
+        <i class="ti ti-heart" style="font-size: 16px;"></i>
+        Support this project
+      </button>
+
+      <div id="support-options-menu" style="display: none; margin-top: 1.25rem;">
+        <div style="display: flex; flex-direction: column; gap: 10px; max-width: 290px; margin: 0 auto; background: var(--bg2); padding: 1.2rem; border-radius: 16px; border: 0.5px solid var(--border);">
+          
+          <div style="background: var(--bg); border: 0.5px solid var(--border); border-radius: 10px; padding: 0.75rem; font-size: 12px; text-align: left; color: var(--text);">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span><strong>bKash:</strong> 01787044606</span>
+              <span style="color: #e2136e; font-weight: 500; font-size: 10px;">Personal</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span><strong>Nagad:</strong> 01787044606</span>
+              <span style="color: #f7941d; font-weight: 500; font-size: 10px;">Personal</span>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(128,128,128,0.05); color: var(--text2); padding: 0.65rem; border-radius: 10px; font-size: 11px; border: 0.5px dashed var(--border); font-style: italic;">
+            <i class="ti ti-globe" style="font-size: 14px; opacity: 0.7;"></i>
+            International transfers are not available yet :(
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 2.5rem; border-top: 0.5px solid var(--border); padding-top: 1.5rem;">
+     
+      <a href="https://facebook.com/nexenwho" 
+         target="_blank" 
+         style="display: inline-flex; align-items: center; gap: 8px; color: var(--text2); text-decoration: none; font-size: 13px; transition: color 0.2s ease;"
+         onmouseover="this.style.color='var(--text)'" 
+         onmouseout="this.style.color='var(--text2)'">
+        <i class="ti ti-brand-facebook" style="font-size: 16px;"></i>
+        Nasif Ahmed
+      </a>
+
+      <a href="https://instagram.com/nexenwho" 
+         target="_blank" 
+         style="display: inline-flex; align-items: center; gap: 8px; color: var(--text2); text-decoration: none; font-size: 13px; transition: color 0.2s ease;"
+         onmouseover="this.style.color='var(--text)'" 
+         onmouseout="this.style.color='var(--text2)'">
+        <i class="ti ti-brand-instagram" style="font-size: 16px;"></i>
+        @nexenwho
+      </a>
+
+      <a href="nexenwho@gmail.com" 
+         style="display: inline-flex; align-items: center; gap: 8px; color: var(--text2); text-decoration: none; font-size: 13px; transition: color 0.2s ease;"
+         onmouseover="this.style.color='var(--text)'" 
+         onmouseout="this.style.color='var(--text2)'">
+        <i class="ti ti-mail" style="font-size: 16px;"></i>
+        nexenwho@gmail.com
+      </a>
+
+    </div>
+
     <div class="footer-note" id="footer-note"></div>
 
-  </div>
+  </div> 
+
 
 </div>
 
@@ -598,6 +666,19 @@ function nowMins(){
   return d.getHours()*60+d.getMinutes();
 }
 
+function getMidnightMins() {
+  const maghrib = toMins(timings.Maghrib);
+  let fajr = toMins(timings.Fajr);
+  
+  if (fajr < maghrib) {
+    fajr += 1440;
+  }
+  
+  const halfNight = (fajr - maghrib) / 2;
+  let midnight = maghrib + halfNight;
+  return midnight;
+}
+
 function minsToHM(m){
 
   if(m<0) m+=1440;
@@ -634,6 +715,10 @@ function setMadhab(type){
   .classList.toggle('active',type==='hanafi');
 
   updateUI();
+}
+function toggleSupportMenu() {
+  const menu = document.getElementById('support-options-menu');
+  menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
 }
 
 function detectLocation(){
@@ -812,36 +897,35 @@ function getPrayerRanges(){
     {
       name:'Isha',
       start:toMins(timings.Isha),
-      end:toMins(timings.Fajr)+1440
+      end: getMidnightMins()
     }
 
   ];
 }
 
 function getCurrentPrayer(){
-
   const now = nowMins();
-
   const ranges = getPrayerRanges();
 
   for(const r of ranges){
-
     if(r.name==='Isha'){
-
-      if(now>=r.start || now<toMins(timings.Fajr)){
-
-        return r;
+      const midnight = r.end;
+      
+      if(midnight > 1440) {
+        if(now >= r.start || now < (midnight - 1440)) {
+          return r;
+        }
+      } else {
+        if(now >= r.start && now < midnight) {
+          return r;
+        }
       }
-
-    }else{
-
-      if(now>=r.start && now<r.end){
-
+    } else {
+      if(now >= r.start && now < r.end){
         return r;
       }
     }
   }
-
   return null;
 }
 
@@ -979,12 +1063,18 @@ function updateUI(){
     }
 
     else{
-      endLabel =
-      `Ends at ${fmt(timings.Fajr)} (tomorrow)`;
+      const midMins = getMidnightMins();
+      const displayMins = midMins > 1440 ? midMins - 1440 : midMins;
+      
+      const h = Math.floor(displayMins / 60);
+      const m = Math.floor(displayMins % 60);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const displayHour = h % 12 || 12;
+      
+      endLabel = `Best to perform before ${displayHour}:${String(m).padStart(2,'0')} ${ampm} (Midnight)`; 
     }
 
-    document.getElementById(`end-${pr.key}`)
-    .textContent = endLabel;
+    document.getElementById(`end-${pr.key}`).textContent = endLabel;
 
     row.classList.remove('active');
     row.classList.remove('passed');
@@ -1030,19 +1120,21 @@ function updateUI(){
   document.getElementById('countdown')
   .textContent = minsToHM(next.diff);
 
-  if(current){
+if(current){
 
     let adjustedNow = now;
+    let adjustedEnd = current.end; // Add this line
 
-    if(current.name==='Isha' &&
-    now<toMins(timings.Fajr)){
-
-      adjustedNow += 1440;
+    if(current.name==='Isha'){
+      // If it's AM hours before Fajr
+      if(now < toMins(timings.Fajr)){
+        adjustedNow += 1440;
+      }
     }
 
     const pct =
     ((adjustedNow-current.start)/
-    (current.end-current.start))*100;
+    (adjustedEnd-current.start))*100; 
 
     let startLabel;
 
@@ -1055,32 +1147,16 @@ function updateUI(){
     document.getElementById('range-start-lbl')
     .textContent = fmt(startLabel);
 
-    let endLabel;
+let endLabel;
+    if(current.name==='Fajr') endLabel = timings.Sunrise;
+    else if(current.name==='Dhuhr') endLabel = getAsrTime();
+    else if(current.name==='Asr') endLabel = timings.Maghrib;
+    else if(current.name==='Maghrib') endLabel = timings.Isha;
+    else endLabel = null; 
 
-    if(current.name==='Fajr'){
-      endLabel = timings.Sunrise;
-    }
-
-    else if(current.name==='Dhuhr'){
-      endLabel = getAsrTime();
-    }
-
-    else if(current.name==='Asr'){
-      endLabel = timings.Maghrib;
-    }
-
-    else if(current.name==='Maghrib'){
-      endLabel = timings.Isha;
-    }
-
-    else{
-      endLabel = timings.Fajr;
-    }
-
-    document.getElementById('range-end-lbl')
-    .textContent =
+    document.getElementById('range-end-lbl').textContent =
     current.name==='Isha'
-    ? fmt(endLabel)+' ↑'
+    ? document.getElementById('end-Isha').textContent.match(/\d+:\d+\s*[APM]+/i)?.[0] || 'Midnight'
     : fmt(endLabel);
 
     document.getElementById('range-fill')
@@ -1096,6 +1172,7 @@ new Date().toLocaleDateString(
 {
   weekday:'long',
   month:'long',
+
   day:'numeric'
 }
 );
